@@ -4,6 +4,8 @@
 
 EyeTodoMac 是一款原生 macOS 应用，用于管理待办、计时专注并定时提醒双眼休息。菜单栏显示倒计时，也可以直接在菜单栏管理任务和控制计时。
 
+前往 [最新版本发布页](https://github.com/pppppppw/EyeTodoMac/releases/latest) 下载 macOS 应用并查看安装说明。
+
 ![EyeTodoMac 主面板，显示示例待办、运行中的专注计时和护眼休息设置](images/dashboard.png)
 
 ## 功能

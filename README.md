@@ -4,6 +4,8 @@
 
 EyeTodoMac is a native macOS app for managing tasks, timing focus sessions, and taking regular eye breaks. The menu bar shows the countdown and gives you access to the timer and task list.
 
+Download the macOS app and see the installation instructions on the [latest release page](https://github.com/pppppppw/EyeTodoMac/releases/latest).
+
 ![EyeTodoMac dashboard with a sample task list, an active focus timer, and eye break settings](docs/images/dashboard.png)
 
 ## Features
