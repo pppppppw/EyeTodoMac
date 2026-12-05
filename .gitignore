@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# SwiftPM and Xcode
+/.build/
+/.swiftpm/
+/build/
+/DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcarchive
+*.xcresult
+
+# Local tooling and application data
+/.claude/
+/graphify-out/
+state.json
+OverlayImages/
+
+# Local settings and signing assets
+.env
+.env.*
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile

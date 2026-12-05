@@ -1,0 +1,3 @@
+import EyeTodoMacApp
+
+EyeTodoMacApp.main()
