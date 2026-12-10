@@ -10,7 +10,7 @@ Download the macOS app and see the installation instructions on the [latest rele
 
 ## Features
 
-- Add, rename, complete, and filter tasks. Start a focus session with or without a task.
+- Add, rename, complete, reorder, and filter tasks. Start a focus session with or without a task.
 - Alternate between focus and breaks. The default is 20 minutes of focus followed by a 20-second break with a screen overlay. Set your own durations in Settings.
 - Review daily totals and individual focus sessions in History.
 - Customize the break overlay and choose English or Simplified Chinese.

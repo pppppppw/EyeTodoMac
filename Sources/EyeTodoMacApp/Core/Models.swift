@@ -61,6 +61,33 @@ struct TaskItem: Identifiable, Codable, Equatable {
     }
 }
 
+enum TaskOrdering {
+    static func movingTask(
+        _ taskID: UUID,
+        relativeTo targetID: UUID,
+        in tasks: [TaskItem]
+    ) -> [TaskItem] {
+        guard taskID != targetID,
+              let sourceIndex = tasks.firstIndex(where: { $0.id == taskID }),
+              let targetIndex = tasks.firstIndex(where: { $0.id == targetID })
+        else {
+            return tasks
+        }
+
+        var reordered = tasks
+        let task = reordered.remove(at: sourceIndex)
+        guard let targetIndexAfterRemoval = reordered.firstIndex(where: { $0.id == targetID }) else {
+            return tasks
+        }
+
+        let insertionIndex = sourceIndex < targetIndex
+            ? targetIndexAfterRemoval + 1
+            : targetIndexAfterRemoval
+        reordered.insert(task, at: insertionIndex)
+        return reordered
+    }
+}
+
 struct FocusLog: Identifiable, Codable, Equatable {
     var id: UUID
     var taskID: UUID?

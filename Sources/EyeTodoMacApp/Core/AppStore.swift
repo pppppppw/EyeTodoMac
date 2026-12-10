@@ -126,6 +126,13 @@ final class AppStore: ObservableObject {
         save()
     }
 
+    func moveTask(_ taskID: UUID, relativeTo targetID: UUID) {
+        let reordered = TaskOrdering.movingTask(taskID, relativeTo: targetID, in: tasks)
+        guard reordered != tasks else { return }
+        tasks = reordered
+        save()
+    }
+
     func updateSettings(_ update: (inout EyeCareSettings) -> Void) {
         var updated = settings
         update(&updated)

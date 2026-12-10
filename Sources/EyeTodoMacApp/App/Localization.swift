@@ -62,6 +62,7 @@ enum L10n {
     static var selected: String { text(zh: "已选中", en: "Selected") }
     static var useTask: String { text(zh: "选用", en: "Use") }
     static var focusTask: String { text(zh: "专注", en: "Focus") }
+    static var dragToReorder: String { text(zh: "拖动排序", en: "Drag to reorder") }
 
     static var focusPanelTitle: String { text(zh: "护眼专注", en: "Focus") }
     static var linkedTask: String { text(zh: "关联任务", en: "Linked task") }

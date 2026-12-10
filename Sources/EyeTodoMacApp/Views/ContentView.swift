@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
     private enum Screen: String, CaseIterable, Identifiable {
@@ -99,6 +100,11 @@ struct ContentView: View {
             onFocusTask: startFocus,
             onRenameTask: { taskID, title in
                 store.updateTaskTitle(taskID: taskID, title: title)
+            },
+            onMoveTask: { taskID, targetID in
+                withAnimation(.easeInOut(duration: 0.16)) {
+                    store.moveTask(taskID, relativeTo: targetID)
+                }
             }
         )
     }
@@ -219,6 +225,10 @@ private struct TasksPanel: View {
     let onSelectTask: (UUID?) -> Void
     let onFocusTask: (UUID?) -> Void
     let onRenameTask: (UUID, String) -> Void
+    let onMoveTask: (UUID, UUID) -> Void
+
+    @State private var draggedTaskID: UUID?
+    @State private var dropTargetTaskID: UUID?
 
     var body: some View {
         Panel {
@@ -273,16 +283,37 @@ private struct TasksPanel: View {
                                 task: task,
                                 isSelected: selectedTaskID == task.id,
                                 canStartFocus: !task.isDone && focusPhase == .idle,
+                                canReorder: tasks.count > 1,
                                 warmTheme: warmTheme,
                                 onToggle: { onToggleTask(task) },
                                 onSelect: { selectedTaskID = task.id },
                                 onFocus: { onFocusTask(task.id) },
+                                onBeginDrag: { draggedTaskID = task.id },
                                 onRename: { newTitle in
                                     onRenameTask(task.id, newTitle)
                                 },
                                 onDelete: { onDeleteTask(task) }
                             )
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .overlay {
+                                if dropTargetTaskID == task.id, draggedTaskID != task.id {
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .stroke(
+                                            EyeTodoTheme.primaryAccent(warmTheme: warmTheme).opacity(0.8),
+                                            lineWidth: 2
+                                        )
+                                        .allowsHitTesting(false)
+                                }
+                            }
+                            .onDrop(
+                                of: [UTType.text],
+                                delegate: TaskReorderDropDelegate(
+                                    targetTaskID: task.id,
+                                    draggedTaskID: $draggedTaskID,
+                                    dropTargetTaskID: $dropTargetTaskID,
+                                    onMove: onMoveTask
+                                )
+                            )
                         }
                     }
                     .padding(.vertical, 2)
@@ -291,6 +322,40 @@ private struct TasksPanel: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+    }
+}
+
+private struct TaskReorderDropDelegate: DropDelegate {
+    let targetTaskID: UUID
+    @Binding var draggedTaskID: UUID?
+    @Binding var dropTargetTaskID: UUID?
+    let onMove: (UUID, UUID) -> Void
+
+    func validateDrop(info: DropInfo) -> Bool {
+        guard let draggedTaskID, draggedTaskID != targetTaskID else { return false }
+        return info.hasItemsConforming(to: [UTType.text])
+    }
+
+    func dropEntered(info: DropInfo) {
+        guard let draggedTaskID, draggedTaskID != targetTaskID else { return }
+        dropTargetTaskID = targetTaskID
+        onMove(draggedTaskID, targetTaskID)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+
+    func dropExited(info: DropInfo) {
+        if dropTargetTaskID == targetTaskID {
+            dropTargetTaskID = nil
+        }
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        draggedTaskID = nil
+        dropTargetTaskID = nil
+        return true
     }
 }
 
@@ -740,10 +805,12 @@ private struct TaskRow: View {
     let task: TaskItem
     let isSelected: Bool
     let canStartFocus: Bool
+    let canReorder: Bool
     let warmTheme: Bool
     let onToggle: () -> Void
     let onSelect: () -> Void
     let onFocus: () -> Void
+    let onBeginDrag: () -> Void
     let onRename: (String) -> Void
     let onDelete: () -> Void
 
@@ -755,20 +822,24 @@ private struct TaskRow: View {
         task: TaskItem,
         isSelected: Bool,
         canStartFocus: Bool,
+        canReorder: Bool,
         warmTheme: Bool,
         onToggle: @escaping () -> Void,
         onSelect: @escaping () -> Void,
         onFocus: @escaping () -> Void,
+        onBeginDrag: @escaping () -> Void,
         onRename: @escaping (String) -> Void,
         onDelete: @escaping () -> Void
     ) {
         self.task = task
         self.isSelected = isSelected
         self.canStartFocus = canStartFocus
+        self.canReorder = canReorder
         self.warmTheme = warmTheme
         self.onToggle = onToggle
         self.onSelect = onSelect
         self.onFocus = onFocus
+        self.onBeginDrag = onBeginDrag
         self.onRename = onRename
         self.onDelete = onDelete
         _draftTitle = State(initialValue: task.title)
@@ -823,7 +894,11 @@ private struct TaskRow: View {
     }
 
     private var taskLeadingContent: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
+            if canReorder {
+                dragHandle
+            }
+
             Button(action: {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) {
                     onToggle()
@@ -864,6 +939,20 @@ private struct TaskRow: View {
                     .foregroundStyle(.secondary.opacity(0.8))
             }
         }
+    }
+
+    private var dragHandle: some View {
+        Image(systemName: "line.3.horizontal")
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(Color.secondary.opacity(isHovered ? 0.85 : 0.45))
+            .frame(width: 16, height: 24)
+            .contentShape(Rectangle())
+            .onDrag {
+                onBeginDrag()
+                return NSItemProvider(object: task.id.uuidString as NSString)
+            }
+            .help(L10n.dragToReorder)
+            .accessibilityLabel(Text(L10n.dragToReorder))
     }
 
     private var taskActions: some View {

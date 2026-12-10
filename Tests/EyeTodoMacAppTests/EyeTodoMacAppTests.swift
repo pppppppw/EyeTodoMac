@@ -12,6 +12,34 @@ struct EyeTodoMacAppTests {
     }
 
     @Test
+    func taskOrderingMovesItemsUpAndDownRelativeToTargets() {
+        let first = TaskItem(title: "First")
+        let second = TaskItem(title: "Second")
+        let third = TaskItem(title: "Third")
+        let tasks = [first, second, third]
+
+        let movedDown = TaskOrdering.movingTask(first.id, relativeTo: second.id, in: tasks)
+        #expect(movedDown.map(\.id) == [second.id, first.id, third.id])
+
+        let movedUp = TaskOrdering.movingTask(third.id, relativeTo: second.id, in: tasks)
+        #expect(movedUp.map(\.id) == [first.id, third.id, second.id])
+
+        let movedToEnd = TaskOrdering.movingTask(first.id, relativeTo: third.id, in: tasks)
+        #expect(movedToEnd.map(\.id) == [second.id, third.id, first.id])
+    }
+
+    @Test
+    func taskOrderingIgnoresUnknownOrIdenticalTasks() {
+        let first = TaskItem(title: "First")
+        let second = TaskItem(title: "Second")
+        let tasks = [first, second]
+
+        #expect(TaskOrdering.movingTask(first.id, relativeTo: first.id, in: tasks) == tasks)
+        #expect(TaskOrdering.movingTask(UUID(), relativeTo: second.id, in: tasks) == tasks)
+        #expect(TaskOrdering.movingTask(first.id, relativeTo: UUID(), in: tasks) == tasks)
+    }
+
+    @Test
     func eyeCareSettingsDecodeMissingFieldsWithDefaults() throws {
         let data = #"{"focusMinutes":45}"#.data(using: .utf8)!
         let settings = try JSONDecoder().decode(EyeCareSettings.self, from: data)
